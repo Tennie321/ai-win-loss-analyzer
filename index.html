@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Agency Win/Loss Analyzer — Stop Losing Deals. Start Closing Smarter.</title>
+<meta name="description" content="Analyze won and lost deals across industries and service lines. Identify patterns, quantify revenue leakage, and get actionable recommendations to improve close rates.">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Inter', -apple-system, sans-serif; background: #0a0a0f; color: #e0e0e0; line-height: 1.6; overflow-x: hidden; }
+  
+  /* Animated gradient background */
+  .gradient-bg {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: radial-gradient(ellipse at 20% 20%, rgba(99,102,241,0.12) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(139,92,246,0.10) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(236,72,153,0.06) 0%, transparent 50%);
+    z-index: -1;
+    animation: gradientShift 15s ease-in-out infinite alternate;
+  }
+  @keyframes gradientShift {
+    0% { transform: scale(1) rotate(0deg); opacity: 0.8; }
+    100% { transform: scale(1.2) rotate(3deg); opacity: 1; }
+  }
+  
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+  
+  /* Hero */
+  .hero { min-height: 85vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 80px 24px 60px; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(99,102,241,0.15); border: 1px solid rgba(99,102,241,0.3);
+    padding: 8px 18px; border-radius: 40px; font-size: 13px; color: #a5b4fc;
+    margin-bottom: 32px; font-weight: 500; letter-spacing: 0.5px;
+  }
+  .hero h1 {
+    font-size: clamp(2.8rem, 7vw, 5rem); font-weight: 900; line-height: 1.1;
+    background: linear-gradient(135deg, #f0f0ff 0%, #818cf8 40%, #f472b6 70%, #a78bfa 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text; margin-bottom: 20px; max-width: 850px;
+  }
+  .hero p {
+    font-size: clamp(1.05rem, 2vw, 1.25rem); color: #9ca3af; max-width: 650px;
+    margin-bottom: 36px; font-weight: 300;
+  }
+  .hero-cta {
+    display: flex; gap: 16px; flex-wrap: wrap; justify-content: center;
+  }
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff;
+    padding: 16px 36px; border-radius: 12px; font-size: 16px; font-weight: 600;
+    text-decoration: none; transition: all 0.3s; border: none; cursor: pointer;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(99,102,241,0.35); }
+  .btn-secondary {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
+    color: #e0e0e0; padding: 16px 36px; border-radius: 12px; font-size: 16px; font-weight: 500;
+    text-decoration: none; transition: all 0.3s;
+  }
+  .btn-secondary:hover { background: rgba(255,255,255,0.12); transform: translateY(-2px); }
+  
+  /* Stats */
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; margin: 40px 0 80px; }
+  .stat-card {
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 16px; padding: 28px 20px; text-align: center;
+    transition: all 0.3s;
+  }
+  .stat-card:hover { border-color: rgba(99,102,241,0.3); transform: translateY(-4px); }
+  .stat-number { font-size: 2.5rem; font-weight: 800; background: linear-gradient(135deg, #818cf8, #f472b6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .stat-label { font-size: 14px; color: #6b7280; margin-top: 8px; }
+
+  /* Section titles */
+  .section-title { text-align: center; font-size: clamp(2rem, 4vw, 2.8rem); font-weight: 800; margin-bottom: 16px; }
+  .section-subtitle { text-align: center; color: #9ca3af; max-width: 600px; margin: 0 auto 56px; font-size: 1.05rem; }
+
+  /* Features */
+  .features {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px; margin: 60px 0;
+  }
+  .feature-card {
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 16px; padding: 32px 28px; transition: all 0.3s;
+    position: relative; overflow: hidden;
+  }
+  .feature-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, transparent, #6366f1, transparent);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .feature-card:hover::before { opacity: 1; }
+  .feature-card:hover { border-color: rgba(99,102,241,0.25); transform: translateY(-4px); }
+  .feature-icon { font-size: 28px; margin-bottom: 14px; display: block; }
+  .feature-card h3 { font-size: 18px; font-weight: 600; margin-bottom: 10px; }
+  .feature-card p { font-size: 14px; color: #9ca3af; line-height: 1.7; }
+
+  /* Report Preview */
+  .preview-section { margin: 80px 0; }
+  .report-preview {
+    background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px; padding: 40px; font-family: 'Courier New', monospace; font-size: 13px;
+    line-height: 1.8; overflow-x: auto;
+  }
+  .report-preview .heading { color: #818cf8; font-weight: 700; }
+  .report-preview .green { color: #34d399; }
+  .report-preview .yellow { color: #fbbf24; }
+  .report-preview .red { color: #f87171; }
+  .report-preview .gray { color: #6b7280; }
+  .report-preview .value { color: #f0f0ff; }
+
+  /* Pricing */
+  .pricing { margin: 80px 0; }
+  .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+  .pricing-card {
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px; padding: 36px 28px; text-align: center;
+    transition: all 0.3s; position: relative;
+  }
+  .pricing-card.featured {
+    border-color: rgba(99,102,241,0.4);
+    background: rgba(99,102,241,0.06);
+    transform: scale(1.02);
+  }
+  .pricing-card.featured::before {
+    content: 'BEST VALUE'; position: absolute; top: -12px; left: 50%;
+    transform: translateX(-50%); background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    padding: 4px 20px; border-radius: 20px; font-size: 11px; font-weight: 700;
+    letter-spacing: 1px; color: #fff;
+  }
+  .pricing-card:hover { border-color: rgba(99,102,241,0.35); transform: translateY(-6px); }
+  .pricing-card.featured:hover { transform: scale(1.02) translateY(-6px); }
+  .pricing-name { font-size: 14px; font-weight: 600; color: #9ca3af; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 8px; }
+  .pricing-price { font-size: 3rem; font-weight: 800; margin: 16px 0; }
+  .pricing-price span { font-size: 1rem; color: #6b7280; font-weight: 400; }
+  .pricing-original { font-size: 14px; color: #6b7280; text-decoration: line-through; margin-bottom: 16px; }
+  .pricing-desc { font-size: 14px; color: #9ca3af; margin-bottom: 24px; line-height: 1.6; }
+  .pricing-features { list-style: none; text-align: left; margin: 24px 0; }
+  .pricing-features li { padding: 8px 0; font-size: 14px; color: #d1d5db; display: flex; align-items: center; gap: 10px; }
+  .pricing-features li::before { content: '✓'; color: #34d399; font-weight: 700; }
+  .pricing-cta {
+    display: block; padding: 14px; border-radius: 12px; font-size: 15px; font-weight: 600;
+    text-decoration: none; transition: all 0.3s; margin-top: 16px;
+  }
+  .pricing-cta.primary { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; }
+  .pricing-cta.primary:hover { box-shadow: 0 8px 30px rgba(99,102,241,0.3); }
+  .pricing-cta.secondary { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); color: #e0e0e0; }
+  .pricing-cta.secondary:hover { background: rgba(255,255,255,0.1); }
+
+  /* How It Works */
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 32px; margin: 40px 0 80px; counter-reset: step; }
+  .step { text-align: center; position: relative; }
+  .step-number {
+    width: 48px; height: 48px; margin: 0 auto 16px;
+    background: linear-gradient(135deg, rgba(99,102,241,0.2), rgba(139,92,246,0.2));
+    border: 1px solid rgba(99,102,241,0.3); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; color: #818cf8; font-size: 18px;
+  }
+  .step h3 { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+  .step p { font-size: 14px; color: #9ca3af; }
+
+  /* FAQ */
+  .faq { margin: 80px 0; max-width: 800px; margin-left: auto; margin-right: auto; }
+  .faq-item { border-bottom: 1px solid rgba(255,255,255,0.06); padding: 20px 0; }
+  .faq-q { font-size: 16px; font-weight: 500; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+  .faq-q::after { content: '+'; font-size: 20px; color: #6b7280; transition: transform 0.3s; }
+  .faq-q.open::after { transform: rotate(45deg); }
+  .faq-a { display: none; padding-top: 12px; font-size: 14px; color: #9ca3af; line-height: 1.7; }
+  .faq-a.show { display: block; }
+
+  /* Email capture */
+  .email-section {
+    margin: 80px 0; text-align: center;
+    background: rgba(99,102,241,0.05); border: 1px solid rgba(99,102,241,0.2);
+    border-radius: 20px; padding: 60px 24px;
+  }
+  .email-section h2 { font-size: 2rem; margin-bottom: 12px; }
+  .email-section p { color: #9ca3af; margin-bottom: 28px; }
+  .email-form { display: flex; gap: 12px; max-width: 460px; margin: 0 auto; flex-wrap: wrap; justify-content: center; }
+  .email-form input {
+    flex: 1; min-width: 240px; padding: 14px 20px; border-radius: 12px;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+    color: #fff; font-size: 15px; outline: none; transition: border-color 0.3s;
+  }
+  .email-form input:focus { border-color: #6366f1; }
+  .email-form input::placeholder { color: #6b7280; }
+  .email-form button {
+    padding: 14px 28px; border-radius: 12px;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff;
+    border: none; font-size: 15px; font-weight: 600; cursor: pointer;
+    transition: all 0.3s; white-space: nowrap;
+  }
+  .email-form button:hover { box-shadow: 0 4px 20px rgba(99,102,241,0.3); }
+
+  /* Footer */
+  footer { text-align: center; padding: 40px 24px; color: #4b5563; font-size: 13px; border-top: 1px solid rgba(255,255,255,0.04); }
+
+  @media (max-width: 640px) {
+    .hero h1 { font-size: 2.2rem; }
+    .pricing-card.featured { transform: none; }
+    .pricing-card.featured:hover { transform: translateY(-6px); }
+  }
+</style>
+</head>
+<body>
+<div class="gradient-bg"></div>
+
+<section class="hero">
+  <div class="hero-badge">📊 AI-Powered Deal Analytics</div>
+  <h1>Stop Losing Deals.<br>Start Closing Smarter.</h1>
+  <p>Analyze every won and lost deal across your agency. Identify the patterns costing you revenue and get actionable steps to improve your close rate — with one command.</p>
+  <div class="hero-cta">
+    <a href="#pricing" class="btn-primary">⚡ Buy the Analyzer — $14</a>
+    <a href="https://github.com/Tennie321/ai-win-loss-analyzer" class="btn-secondary" target="_blank">📖 View Demo Report</a>
+  </div>
+</section>
+
+<div class="container">
+
+<div class="stats">
+  <div class="stat-card">
+    <div class="stat-number">42.0%</div>
+    <div class="stat-label">Sample Win Rate (50 deals)</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-number">$1.38M</div>
+    <div class="stat-label">Won Deal Value (sample)</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-number">13</div>
+    <div class="stat-label">Industries Analyzed</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-number">12</div>
+    <div class="stat-label">Recommendation Types</div>
+  </div>
+</div>
+
+<h2 class="section-title">What It Reveals</h2>
+<p class="section-subtitle">Upload your deal CSV — or use the built-in sample data — and get a complete diagnostic in seconds.</p>
+
+<div class="features">
+  <div class="feature-card">
+    <span class="feature-icon">📊</span>
+    <h3>Win Rate by Industry</h3>
+    <p>See exactly which industries you win vs. lose. Focus effort where your close rates are highest and fix what's broken in weak sectors.</p>
+  </div>
+  <div class="feature-card">
+    <span class="feature-icon">🔍</span>
+    <h3>Loss Reason Analysis</h3>
+    <p>Identify the #1 reason deals fall through — "Price Concerns," "Chose Competitor," or "Timing" — and see the dollar value of each pattern.</p>
+  </div>
+  <div class="feature-card">
+    <span class="feature-icon">🔄</span>
+    <h3>Process Impact Analysis</h3>
+    <p>Understand which sales actions actually move the needle. Does sending a proposal boost your win rate? What about sharing case studies? See the data.</p>
+  </div>
+  <div class="feature-card">
+    <span class="feature-icon">💰</span>
+    <h3>Revenue Leakage Report</h3>
+    <p>Quantify exactly how much pipeline value you're leaving on the table. A 10% improvement in win rate = dollars you can calculate.</p>
+  </div>
+  <div class="feature-card">
+    <span class="feature-icon">⏱️</span>
+    <h3>Sales Cycle Deep Dive</h3>
+    <p>Compare sales cycles for won vs. lost deals. Identify the optimal deal velocity and set stage-based escalation triggers.</p>
+  </div>
+  <div class="feature-card">
+    <span class="feature-icon">🎯</span>
+    <h3>Actionable Recommendations</h3>
+    <p>Stop guessing. Get 12+ data-driven recommendations specific to your agency's deal patterns — from objection scripts to channel optimization.</p>
+  </div>
+</div>
+
+<div class="preview-section">
+  <h2 class="section-title">Live Report Preview</h2>
+  <p class="section-subtitle">Every analysis generates a full Markdown report like this — ready to share with your team or export as JSON.</p>
+  <div class="report-preview">
+    <div class="heading"># AI Agency Client Win/Loss Analysis Report</div>
+    <span class="gray">**Deals Analyzed:**</span> <span class="value">50 (21 won, 29 lost)</span><br><br>
+    <div class="heading">## 📊 Executive Summary</div>
+    | Metric | Value |<br>
+    |--------|-------|<br>
+    | <span class="gray">Overall Win Rate</span> | <span class="green">42.0%</span><br>
+    | <span class="gray">Total Won Value</span> | <span class="green">$1,384,672.03</span><br>
+    | <span class="gray">Total Lost Value</span> | <span class="red">$1,084,575.21</span><br>
+    | <span class="gray">Revenue Leakage Rate</span> | <span class="yellow">43.9%</span><br><br>
+    <div class="heading">## 📈 Win Rate by Industry</div>
+    | Industry | Win Rate | Won/Lost |<br>
+    |----------|----------|----------|<br>
+    | E-Commerce | <span class="green">100.0%</span> | 2 / 0 |<br>
+    | Fintech | <span class="green">66.7%</span> | 4 / 2 |<br>
+    | Healthcare | <span class="yellow">40.0%</span> | 2 / 3 |<br>
+    | Hospitality | <span class="red">16.7%</span> | 1 / 5 |<br>
+    | SaaS | <span class="red">0.0%</span> | 0 / 3 |<br><br>
+    <div class="heading">## 🎯 Actionable Recommendations</div>
+    <span class="yellow">1.</span> <span class="value">**🟡 WARNING**: Overall win rate is 42.0%. Review qualification criteria and strengthen competitive positioning.</span><br>
+    <span class="green">2.</span> <span class="value">**📉 Top Loss Reason**: "Price Concerns" — 4 deals lost ($104,186). Create objection handling content.</span><br>
+    <span class="green">3.</span> <span class="value">**✅ High-Impact Action**: Demo Completed improves win rate by 38.4%. Make this a required step.</span><br>
+    <span class="green">4.</span> <span class="value">**⚡ Strong Service**: Content Marketing — 66.7% win rate. Bundle with complementary services.</span><br>
+  </div>
+</div>
+
+<div class="preview-section">
+  <h2 class="section-title">How It Works</h2>
+  <p class="section-subtitle">Three ways to use the Win/Loss Analyzer — no setup required.</p>
+  <div class="steps">
+    <div class="step">
+      <div class="step-number">1</div>
+      <h3>Quick Demo</h3>
+      <p><code>python3 analyzer.py --generate-sample</code><br>See 50 realistic deals analyzed instantly.</p>
+    </div>
+    <div class="step">
+      <div class="step-number">2</div>
+      <h3>Upload Your Data</h3>
+      <p><code>python3 analyzer.py -i deals.csv -o report.md</code><br>Analyze your real pipeline in seconds.</p>
+    </div>
+    <div class="step">
+      <div class="step-number">3</div>
+      <h3>Interactive Mode</h3>
+      <p><code>python3 analyzer.py --interactive</code><br>Enter deals manually — no CSV needed.</p>
+    </div>
+  </div>
+</div>
+
+<div class="pricing" id="pricing">
+  <h2 class="section-title">Simple Pricing</h2>
+  <p class="section-subtitle">One tool. Three ways to own it. All include lifetime updates.</p>
+  <div class="pricing-grid">
+    <div class="pricing-card">
+      <div class="pricing-name">Standalone</div>
+      <div class="pricing-price">$14</div>
+      <div class="pricing-desc">Perfect for solo operators tracking their own pipeline.</div>
+      <ul class="pricing-features">
+        <li>Full Win/Loss Analyzer tool</li>
+        <li>CSV import + interactive mode</li>
+        <li>Markdown & JSON reports</li>
+        <li>50-deal sample dataset</li>
+        <li>Lifetime updates</li>
+      </ul>
+      <a href="#" class="pricing-cta secondary">Buy Standalone — $14</a>
+    </div>
+    <div class="pricing-card featured">
+      <div class="pricing-name">Revenue Toolkit Bundle</div>
+      <div class="pricing-price">$37 <span>$58</span></div>
+      <div class="pricing-original">$58 — Save 36%</div>
+      <div class="pricing-desc">All 7+ AI agency tools in one bundle. Best value.</div>
+      <ul class="pricing-features">
+        <li>Win/Loss Analyzer</li>
+        <li>Proposal Generator ($14 value)</li>
+        <li>Exit Valuation Calculator ($17 value)</li>
+        <li>QBR & Feedback Generator ($14 value)</li>
+        <li>Case Study Generator ($14 value)</li>
+        <li>+ 3 more tools included</li>
+      </ul>
+      <a href="#" class="pricing-cta primary">Buy Bundle — $37</a>
+    </div>
+    <div class="pricing-card">
+      <div class="pricing-name">Agency License</div>
+      <div class="pricing-price">$97</div>
+      <div class="pricing-desc">Use across your whole team. White-label reports.</div>
+      <ul class="pricing-features">
+        <li>Everything in Bundle</li>
+        <li>Unlimited team seats</li>
+        <li>White-label reports</li>
+        <li>Custom branding</li>
+        <li>Priority support</li>
+      </ul>
+      <a href="#" class="pricing-cta secondary">Buy Agency License — $97</a>
+    </div>
+  </div>
+</div>
+
+<div class="faq" id="faq">
+  <h2 class="section-title">Frequently Asked Questions</h2>
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFAQ(this)">What kind of data do I need to use this?</div>
+    <div class="faq-a">A CSV file with columns like company, industry, won/lost status, deal value, sales cycle length, and reason. We include a 50-deal sample dataset so you can see the tool in action before importing your own data.</div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFAQ(this)">How many deals do I need for meaningful analysis?</div>
+    <div class="faq-a">The tool works with as few as 10-15 deals, but we recommend at least 30+ for statistically useful breakdowns by industry and service line. The interactive mode lets you log deals gradually.</div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFAQ(this)">Do I need Python experience to run this?</div>
+    <div class="faq-a">Python 3.6+ is all you need — zero external dependencies. Run `python3 analyzer.py --interactive` to enter deals step by step, or just run with `--generate-sample` to see the full report immediately.</div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFAQ(this)">Can I export the report to share with my team?</div>
+    <div class="faq-a">Yes. Reports export as Markdown (formatted for Notion, Git, or any readme viewer) or JSON (for dashboards and API consumption). Both include all tables, analysis, and recommendations.</div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFAQ(this)">What's included in the Revenue Toolkit Bundle?</div>
+    <div class="faq-a">The full bundle includes: Win/Loss Analyzer, Proposal Generator, Exit Valuation Calculator, QBR & Feedback Generator, Case Study Generator, Prompt Packs, and the Cold Email Swipe File. All tools are standalone Python scripts — no dependencies, no subscriptions.</div>
+  </div>
+</div>
+
+<div class="email-section">
+  <h2>Get the Demo Report + Early Access</h2>
+  <p>Get the full sample report delivered to your inbox, plus updates when new tools launch.</p>
+  <form class="email-form" onsubmit="event.preventDefault(); alert('📬 Thanks! Demo report will be sent to ' + this.querySelector('input').value);">
+    <input type="email" placeholder="you@agency.com" required>
+    <button type="submit">Send Demo Report</button>
+  </form>
+</div>
+
+</div>
+
+<footer>
+  <p>AI Revenue Toolkit by Tennie321. Part of the AI Agency Automation Suite.</p>
+  <p style="margin-top: 6px;">Every tool is standalone, zero-dependency, and yours forever. No subscriptions. No cloud dependency.</p>
+</footer>
+
+<script>
+function toggleFAQ(el) {
+  el.classList.toggle('open');
+  const answer = el.nextElementSibling;
+  answer.classList.toggle('show');
+}
+</script>
+
+</body>
+</html>
